@@ -38,3 +38,6 @@ GPU (Mali-G720-Immortalis): Đã nhận chuẩn Vulkan 1.3.296 — điều kiệ
 Nhiệt độ & CPU: Rất mát (43°C – 51°C), xung nhịp đang ở chế độ schedutil (tự tăng giảm theo tải; khi cần benchmark tối đa ta chuyển sang performance sau).
 
 Để không bị tràn 8GB RAM và dễ đo hiệu năng từng khối, ta sẽ triển khai theo thứ tự GPU (LLM) -> NPU (YOLO + Camera /dev/video3) -> Chạy song song cả 3 khối.
+
+# --- shutdown
+shutdown -h now
