@@ -79,18 +79,15 @@ def main():
 
     prep_path = args.input.replace(".onnx", "_prep.onnx")
     split_path = args.input.replace(".onnx", "_split.onnx")
-    print(f"[1/4] Splitting final Concat_3 into separate boxes & scores outputs ...")
+    print("[1/4] Cutting dfl/Softmax tail -> 2 outputs: dfl_raw [1,64,8400] & scores [1,80,8400] ...")
     raw_model = onnx.load(args.input)
-    concat3 = next((n for n in raw_model.graph.node if n.name == "/model.22/Concat_3"), None)
-    if concat3 is not None:
-        boxes_name, scores_name = concat3.input[0], concat3.input[1]
-        raw_model.graph.node.remove(concat3)
-        del raw_model.graph.output[:]
-        raw_model.graph.output.extend([
-            onnx.helper.make_tensor_value_info(boxes_name, onnx.TensorProto.FLOAT, [1, 4, 8400]),
-            onnx.helper.make_tensor_value_info(scores_name, onnx.TensorProto.FLOAT, [1, 80, 8400]),
-        ])
-    onnx.save(raw_model, split_path)
+    in_name = raw_model.graph.input[0].name
+    onnx.utils.extract_model(
+        args.input,
+        split_path,
+        input_names=[in_name],
+        output_names=["/model.22/Concat_output_0", "/model.22/Sigmoid_output_0"],
+    )
 
     print(f"[2/4] Pre-processing {split_path} -> {prep_path} ...")
     quant_pre_process(split_path, prep_path, skip_symbolic_shape=False)

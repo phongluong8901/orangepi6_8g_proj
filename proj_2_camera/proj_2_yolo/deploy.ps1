@@ -8,7 +8,7 @@ Write-Host "Dang dong bo Proj 2 sang $HostName`:$RemoteDir ..." -ForegroundColor
 
 ssh $HostName "mkdir -p $RemoteDir"
 $tmpTar = "$env:TEMP\proj2_deploy.tar.gz"
-tar --exclude=".venv" --exclude="__pycache__" --exclude=".git" --exclude="deploy.ps1" --exclude="calib_imgs" --exclude="quantize_yolo.py" -czf $tmpTar .
+tar --exclude=".venv" --exclude="__pycache__" --exclude=".git" --exclude="deploy.ps1" --exclude="calib_imgs" --exclude="tools" --exclude="*.md" -czf $tmpTar .
 if ($LASTEXITCODE -eq 0) {
     scp $tmpTar "${HostName}:${RemoteDir}/proj2_deploy.tar.gz"
 }
@@ -26,5 +26,5 @@ Write-Host "Deploy thanh cong!" -ForegroundColor Green
 
 if ($Run) {
     Write-Host "Dang khoi dong Proj 2 (NPU YOLO) tai http://192.168.1.11:8000 ..." -ForegroundColor Yellow
-    ssh -t $HostName "cd $RemoteDir && export LD_LIBRARY_PATH=/usr/share/cix/lib:/usr/share/cix/lib/onnxruntime:`$LD_LIBRARY_PATH && export OPERATOR_PATH=/usr/share/cix/lib/onnxruntime/operator/ && export AIPULIB_PATH=/usr/share/cix/lib/onnxruntime && source .venv/bin/activate && uvicorn app:app --host 0.0.0.0 --port 8000"
+    ssh -t $HostName "cd $RemoteDir && export LD_LIBRARY_PATH=/usr/share/cix/lib:/usr/share/cix/lib/onnxruntime:`$LD_LIBRARY_PATH && export OPERATOR_PATH=/usr/share/cix/lib/onnxruntime/operator/ && export AIPULIB_PATH=/usr/share/cix/lib/onnxruntime && source .venv/bin/activate && (python -c 'import libnoe' 2>/dev/null || `$HOME/.local/bin/uv pip install /usr/share/cix/pypi/libnoe-*.whl) && uvicorn app:app --host 0.0.0.0 --port 8000"
 }
